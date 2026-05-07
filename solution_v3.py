@@ -28,13 +28,11 @@ date_features = {}
 for d_str in all_dates:
     d = pd.to_datetime(d_str).date()
     is_hol = d in fr_holidays
-    # Vacances zones A, B, C (Paris = C, Île-de-France)
+    # Vacances zones C (Paris = C, Île-de-France)
     try:
-        zA = sh.is_holiday_for_zone(d, "A")
-        zB = sh.is_holiday_for_zone(d, "B")
         zC = sh.is_holiday_for_zone(d, "C")
     except Exception:
-        zA = zB = zC = False
+        zC = False
     # Veille / lendemain de jour férié
     is_eve  = (d + timedelta(days=1)) in fr_holidays
     is_post = (d - timedelta(days=1)) in fr_holidays
@@ -47,13 +45,9 @@ for d_str in all_dates:
     date_features[d_str] = {
         "is_holiday":        int(is_hol),
         "is_school_holiday": int(zC),  # Île-de-France
-        "is_school_holiday_A": int(zA),
-        "is_school_holiday_B": int(zB),
         "is_holiday_eve":    int(is_eve),
         "is_holiday_post":   int(is_post),
         "is_bridge":         int(is_bridge),
-        "any_school_zone":   int(zA or zB or zC),
-        "all_school_zones":  int(zA and zB and zC),
     }
 date_feat_df = pd.DataFrame.from_dict(date_features, orient="index").reset_index()
 date_feat_df = date_feat_df.rename(columns={"index": "date"})
